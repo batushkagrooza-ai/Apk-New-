@@ -1,0 +1,80 @@
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+
+void main() {
+  runApp(MyApp());
+}
+
+class MyApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'AI Generator',
+      theme: ThemeData.dark(),
+      home: HomeScreen(),
+    );
+  }
+}
+
+class HomeScreen extends StatefulWidget {
+  @override
+  _HomeScreenState createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  String prompt = "";
+  String result = "Resultado vai aparecer aqui";
+
+  Future generate(String type) async {
+    final url = Uri.parse("http://SEU_SERVIDOR:8000/$type");
+
+    final response = await http.post(
+      url,
+      headers: {"Content-Type": "application/json"},
+      body: jsonEncode({"prompt": prompt}),
+    );
+
+    setState(() {
+      result = response.body;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text("AI Generator"),
+      ),
+      body: Padding(
+        padding: EdgeInsets.all(16),
+        child: Column(
+          children: [
+            TextField(
+              onChanged: (value) => prompt = value,
+              decoration: InputDecoration(
+                labelText: "Digite seu prompt",
+              ),
+            ),
+
+            SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: () => generate("generate-image"),
+              child: Text("Gerar Imagem"),
+            ),
+
+            ElevatedButton(
+              onPressed: () => generate("generate-video"),
+              child: Text("Gerar Vídeo"),
+            ),
+
+            SizedBox(height: 20),
+
+            Text(result),
+          ],
+        ),
+      ),
+    );
+  }
+}
